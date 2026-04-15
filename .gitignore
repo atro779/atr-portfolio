@@ -1,0 +1,11 @@
+node_modules/
+.next/
+
+# Local env files (never commit secrets)
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+
