@@ -1,9 +1,15 @@
 @import "tailwindcss";
-@theme { --font-sans: var(--font-cairo), var(--font-inter), system-ui, sans-serif; --color-cyan-400:#a5f3fc; --color-cyan-500:#67e8f9; --color-slate-950:#080d17; }
-html{scroll-behavior:smooth} body{background:#080d17} ::selection{background:rgba(165,243,252,.22);color:#fff}
-.glass{background:rgba(17,27,43,.72);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.09);box-shadow:0 18px 60px rgba(0,0,0,.22)}
-.glass-card{background:rgba(255,255,255,.035);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.075);transition:background 240ms ease,border-color 240ms ease,transform 240ms ease,box-shadow 240ms ease}
-.glass-card:hover{background:rgba(255,255,255,.065);border-color:rgba(165,243,252,.22);box-shadow:0 18px 55px rgba(0,0,0,.2);transform:translateY(-3px)}
-button,a{-webkit-tap-highlight-color:transparent}:focus-visible{outline:2px solid rgba(165,243,252,.75);outline-offset:3px}
-::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:#080d17}::-webkit-scrollbar-thumb{background:rgba(165,243,252,.22);border-radius:999px}::-webkit-scrollbar-thumb:hover{background:rgba(165,243,252,.42)}
+@theme { --font-sans: var(--font-cairo), var(--font-inter), system-ui, sans-serif; }
+html{scroll-behavior:smooth;background:#070a12}
+body{background:#070a12;color:#f2f3f6}
+::selection{background:rgba(103,232,249,.28);color:#fff}
+button,a{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid rgba(165,243,252,.8);outline-offset:4px}
+.museum-grain{background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E");mix-blend-mode:soft-light}
+.artwork{isolation:isolate}
+.artwork:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.09),transparent 32%,transparent 70%,rgba(255,255,255,.035));pointer-events:none}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:#070a12}
+::-webkit-scrollbar-thumb{background:rgba(165,243,252,.2);border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:rgba(165,243,252,.4)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
