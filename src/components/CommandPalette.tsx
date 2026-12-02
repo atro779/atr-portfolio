@@ -48,12 +48,13 @@ export default function CommandPalette() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="hidden items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white/55 transition hover:border-cyan-300/25 hover:text-white sm:inline-flex"
+        className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-2 text-xs text-white/55 transition hover:border-cyan-300/25 hover:text-white md:px-3"
         aria-label="فتح لوحة الأوامر"
+        title="لوحة الأوامر — Ctrl+K"
       >
-        <Command size={14} />
-        <span>استكشف بسرعة</span>
-        <kbd className="rounded border border-white/10 px-1.5 py-0.5 text-[10px] text-white/35">⌘ K</kbd>
+        <Command size={15} />
+        <span className="hidden md:inline">استكشف بسرعة</span>
+        <kbd className="hidden rounded border border-white/10 px-1.5 py-0.5 text-[10px] text-white/35 md:inline">Ctrl K</kbd>
       </button>
 
       <AnimatePresence>
