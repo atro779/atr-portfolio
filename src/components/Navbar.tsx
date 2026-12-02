@@ -11,6 +11,8 @@ const navLinks = [
   { label: "المشاريع", href: "#work" },
   { label: "المهارات", href: "#skills" },
   { label: "المختبر", href: "#lab" },
+  { label: "منصاتي", href: "#platforms" },
+  { label: "استراحة", href: "#pause" },
   { label: "التواصل", href: "#contact" },
 ];
 
