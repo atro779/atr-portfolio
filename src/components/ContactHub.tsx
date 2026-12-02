@@ -80,7 +80,7 @@ export default function ContactHub() {
           <select
             id="project-topic"
             value={topic}
-            onChange={(event) => setTopic(event.target.value)}
+            onChange={(event) => { setTopic(event.target.value); setCopied(false); setStatus(""); }}
             className="w-full rounded-xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white outline-none focus:border-cyan-300/40"
           >
             {topics.map((item) => <option key={item} value={item}>{item}</option>)}
@@ -90,7 +90,7 @@ export default function ContactHub() {
           <textarea
             id="project-details"
             value={details}
-            onChange={(event) => { setDetails(event.target.value); setCopied(false); }}
+            onChange={(event) => { setDetails(event.target.value); setCopied(false); setStatus(""); }}
             maxLength={1800}
             rows={6}
             placeholder="ما الذي تريد إنجازه؟ ما الذي جرّبته؟ وما النتيجة المتوقعة؟"
