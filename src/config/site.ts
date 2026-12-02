@@ -27,7 +27,7 @@ export const SITE = {
   heroVideoSrc: "/hero-video.mp4",
   poeDefaultModel: "gemma-4-31b",
   // Intentionally empty until real, verified work samples are added.
-  proof: [] satisfies ProofItem[],
+  proof: [] as ProofItem[],
   // No social-channel management or platform-promotion services are listed here.
   help: [
     {
