@@ -3,52 +3,32 @@
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import AboutMe from "@/components/AboutMe";
-import ProofGallery from "@/components/ProofGallery";
-import HowIHelp from "@/components/HowIHelp";
-import Workflow from "@/components/Workflow";
-import DigitalTwin from "@/components/DigitalTwin";
+import PortfolioExperience from "@/components/PortfolioExperience";
 import ContactHub from "@/components/ContactHub";
 import ChatWidget from "@/components/ChatWidget";
-import { SITE } from "@/config/site";
 
 export default function Home() {
   return (
     <LanguageProvider>
-      <main className="relative min-h-screen text-white overflow-hidden">
-        {/* Fixed Video Background */}
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          className="fixed inset-0 w-full h-full object-cover z-0"
-        >
-          <source src={SITE.heroVideoSrc} type="video/mp4" />
-        </video>
-
-        {/* Subtle dark-frosted overlay */}
-        <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-[2px] z-10" />
-
-        {/* Ambient orbs */}
-        <div className="fixed inset-0 z-10 pointer-events-none">
-          <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-cyan-500/15 blur-3xl" />
-          <div className="absolute top-40 -right-24 h-80 w-80 rounded-full bg-fuchsia-500/12 blur-3xl" />
-          <div className="absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-blue-500/10 blur-3xl" />
+      <main className="relative min-h-screen overflow-hidden bg-[#070912] text-white selection:bg-cyan-300/25 selection:text-white">
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+          <div className="absolute -top-48 left-[-10rem] h-[32rem] w-[32rem] rounded-full bg-cyan-500/[0.09] blur-[120px]" />
+          <div className="absolute right-[-12rem] top-[28rem] h-[34rem] w-[34rem] rounded-full bg-fuchsia-500/[0.08] blur-[130px]" />
+          <div className="absolute bottom-[-12rem] left-1/3 h-[30rem] w-[30rem] rounded-full bg-indigo-500/[0.08] blur-[130px]" />
+          <div className="absolute inset-0 opacity-[0.13] [background-image:linear-gradient(rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.035)_1px,transparent_1px)] [background-size:64px_64px]" />
         </div>
-
-        {/* Scrolling Content */}
-        <div className="relative z-20">
+        <div className="relative z-10">
           <Navbar />
           <Hero />
-          <AboutMe />
-          <ProofGallery />
-          <HowIHelp />
-          <Workflow />
-          <DigitalTwin />
+          <PortfolioExperience />
           <ContactHub />
+          <footer className="border-t border-white/[0.07] px-4 py-8">
+            <div className="mx-auto flex max-w-6xl flex-col gap-2 text-xs text-white/35 sm:flex-row sm:items-center sm:justify-between">
+              <span>ATR / Digital Systems Lab</span>
+              <span>مبني للتجربة والتطوير — وليس لعرض أرقام غير موثقة.</span>
+            </div>
+          </footer>
         </div>
-
         <ChatWidget />
       </main>
     </LanguageProvider>
