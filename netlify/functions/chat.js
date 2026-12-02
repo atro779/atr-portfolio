@@ -1,7 +1,9 @@
-// Netlify Function: server-side chat proxy to Poe API.
-// IMPORTANT: Do NOT hardcode any API keys in the repo. Set POE_API_KEY in Netlify env vars.
+// Netlify Function: server-side chat proxy to Poe.
+// Keep POE_API_KEY and the system prompt on the server; never ship secrets to the browser.
 
 const POE_CHAT_COMPLETIONS_URL = "https://api.poe.com/v1/chat/completions";
+const MAX_MESSAGE_CHARS = 1200;
+const MAX_BODY_BYTES = 8192;
 
 function json(statusCode, obj) {
   return {
@@ -9,6 +11,7 @@ function json(statusCode, obj) {
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
     },
     body: JSON.stringify(obj),
   };
@@ -16,84 +19,88 @@ function json(statusCode, obj) {
 
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") {
-    return json(405, { error: "Method not allowed" });
+    return json(405, { error: "الطريقة غير مسموحة." });
   }
 
-  const apiKey = process.env.POE_API_KEY;
-  if (!apiKey) {
-    return json(501, {
-      error:
-        "Chat is not configured. Set POE_API_KEY in Netlify environment variables.",
-    });
+  const bodyBytes = Buffer.byteLength(event.body || "", "utf8");
+  if (bodyBytes > MAX_BODY_BYTES) {
+    return json(413, { error: "حجم الطلب أكبر من المسموح." });
   }
 
   let payload;
   try {
     payload = JSON.parse(event.body || "{}");
   } catch {
-    return json(400, { error: "Invalid JSON body" });
+    return json(400, { error: "صيغة الطلب غير صحيحة." });
   }
 
-  const userMessage = String(payload.message || "").trim();
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return json(400, { error: "بيانات الطلب غير صالحة." });
+  }
+
+  const userMessage =
+    typeof payload.message === "string" ? payload.message.trim() : "";
+
   if (!userMessage) {
-    return json(400, { error: "Missing message" });
+    return json(400, { error: "اكتب سؤالاً أولاً." });
+  }
+  if (userMessage.length > MAX_MESSAGE_CHARS) {
+    return json(413, { error: "السؤال طويل جداً. اختصره ثم حاول مجدداً." });
   }
 
-  const model = String(payload.model || process.env.POE_MODEL || "gemma-4-31b");
+  const apiKey = process.env.POE_API_KEY;
+  if (!apiKey) {
+    return json(503, { error: "المساعد غير مهيأ حالياً." });
+  }
 
-  const system = String(
-    payload.system ||
-      [
-        "أنت مساعد دردشة داخل موقع تعريفي لشخص اسمه ATR.",
-        "هدفك: شرح مهاراته وخبراته بشكل واقعي بدون مبالغة، وتوجيه الزائر لأقسام الموقع.",
-        "لو سُئلت عن أسعار/اشتراكات: قل أن ATR يعتمد على المجاني غالبا بسبب الميزانية، ويمكن الترقية حسب الحاجة.",
-        "لو سُئلت عن تنفيذ غير قانوني/اختراق/تحايل: ارفض ووجّه للنطاق الأخلاقي والقانوني فقط.",
-        "أسلوب الرد: عربي واضح، نقاط قصيرة، اقتراح خطوة تالية واحدة.",
-      ].join("\n")
-  );
-
-  const messages = [
-    { role: "system", content: system },
-    { role: "user", content: userMessage },
-  ];
+  // The browser cannot override the system prompt or select an arbitrary upstream model.
+  const model = String(process.env.POE_MODEL || "gemma-4-31b");
+  const system = [
+    "أنت مساعد داخل الموقع التعريفي ATR.",
+    "اشرح المشاريع والمجالات المذكورة في الموقع بدقة، ولا تخترع إنجازات أو شهادات أو أرقاماً.",
+    "ميّز دائماً بين المشروع الشخصي، والدراسة التقنية لمشروع خارجي، والتجربة قيد التطوير.",
+    "لا تدّعِ أن ATR محترف معتمد أو مختص متقدم ما لم توجد معلومة موثقة بذلك.",
+    "لا تطلب من الزائر كلمات مرور أو مفاتيح API أو بيانات شخصية حساسة.",
+    "في طلبات الاختراق أو التحايل غير المصرح بها، ارفض المساعدة التنفيذية ووجّه إلى الاختبار المصرح به.",
+    "أجب بالعربية الواضحة والمختصرة، مع اقتراح خطوة تالية واحدة عند الحاجة.",
+  ].join("\n");
 
   try {
-    const res = await fetch(POE_CHAT_COMPLETIONS_URL, {
+    const response = await fetch(POE_CHAT_COMPLETIONS_URL, {
       method: "POST",
       headers: {
-        authorization: `Bearer ${apiKey}`,
+        authorization: "Bearer " + apiKey,
         "content-type": "application/json",
       },
       body: JSON.stringify({
         model,
-        messages,
-        temperature: 0.4,
-        max_tokens: 400,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: userMessage },
+        ],
+        temperature: 0.35,
+        max_tokens: 450,
       }),
     });
 
-    if (!res.ok) {
-      const text = await res.text().catch(() => "");
-      return json(502, {
-        error: "Upstream error from Poe",
-        status: res.status,
-        details: text.slice(0, 800),
-      });
+    if (!response.ok) {
+      // Do not expose upstream response bodies or internal provider details to visitors.
+      return json(502, { error: "تعذر الحصول على رد من المساعد حالياً." });
     }
 
-    const data = await res.json();
+    const data = await response.json();
     const content =
       data?.choices?.[0]?.message?.content ??
       data?.choices?.[0]?.text ??
       "";
 
-    return json(200, {
-      ok: true,
-      model,
-      message: content,
-    });
-  } catch (e) {
-    return json(500, { error: "Server error", details: String(e?.message || e) });
+    const message = typeof content === "string" ? content.trim() : "";
+    if (!message) {
+      return json(502, { error: "وصل رد فارغ من المساعد. حاول بصياغة أخرى." });
+    }
+
+    return json(200, { ok: true, message });
+  } catch {
+    return json(502, { error: "حدث خطأ أثناء الاتصال بالمساعد." });
   }
 };
-
