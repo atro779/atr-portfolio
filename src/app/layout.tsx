@@ -15,9 +15,11 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "ATR | AI + Automation",
+  title: "ATR | AI, Software & Cybersecurity",
   description:
-    "صفحة تعريف وأعمال: محتوى TikTok/IG، أتمتة n8n، بوتات، وتركيب أدوات الذكاء الاصطناعي (بشكل واقعي).",
+    "مساحة تقنية شخصية تعرض مشاريع وتجارب في الذكاء الاصطناعي والبرمجة والأمن السيبراني، مع مختبر تفاعلي لاستكشاف بنية الأنظمة.",
+  applicationName: "ATR Digital Systems Lab",
+  keywords: ["ATR", "Artificial Intelligence", "Software Development", "Cybersecurity", "Automation"],
 };
 
 export default function RootLayout({
@@ -28,7 +30,7 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl">
       <body
-        className={`${cairo.variable} ${inter.variable} font-sans`}
+        className={[cairo.variable, inter.variable, "font-sans"].join(" ")}
         suppressHydrationWarning
       >
         {children}
