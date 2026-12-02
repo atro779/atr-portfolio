@@ -61,4 +61,4 @@ export const SITE = {
       ],
     },
   ] satisfies HelpItem[],
-} as const;
+};
