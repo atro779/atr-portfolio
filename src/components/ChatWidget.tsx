@@ -2,16 +2,15 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { Send, MessageCircle, X, Sparkles } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
-import { SITE } from "@/config/site";
+import { useRef, useState } from "react";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
 const quickChips = [
-  { id: "proof", label: "الأعمال" },
-  { id: "help", label: "كيف أساعدك" },
-  { id: "workflow", label: "طريقة العمل" },
-  { id: "limits", label: "القيود/الميزانية" },
+  { id: "work", label: "المشاريع" },
+  { id: "skills", label: "المهارات" },
+  { id: "lab", label: "بنية الأنظمة" },
+  { id: "contact", label: "طلب تقني" },
 ];
 
 function scrollTo(id: string) {
@@ -19,185 +18,145 @@ function scrollTo(id: string) {
 }
 
 export default function ChatWidget() {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [input, setInput] = useState("");
-  const [msgs, setMsgs] = useState<Msg[]>(() => [
+  const [msgs, setMsgs] = useState<Msg[]>([
     {
       role: "assistant",
-      content:
-        "مرحبا. اسألني عن مهارات ATR أو افتح قسم من الموقع من الأزرار السريعة.",
+      content: "مرحباً. اسألني عن مشاريع ATR أو المهارات أو طريقة التفكير في بناء الأنظمة.",
     },
   ]);
   const listRef = useRef<HTMLDivElement | null>(null);
 
-  const system = useMemo(() => {
-    return [
-      `أنت مساعد دردشة داخل موقع تعريفي لشخص اسمه ${SITE.name}.`,
-      "الهدف: شرح مهاراته وخبراته بشكل واقعي بدون مبالغة، وتوجيه الزائر لأقسام الموقع.",
-      "إذا سُئلت عن تنفيذ غير قانوني/تحايل: ارفض بلطف وابقَ في إطار قانوني وأخلاقي.",
-      "أسلوب الرد: عربي مختصر، نقاط قصيرة، واقتراح خطوة تالية واحدة.",
-    ].join("\n");
-  }, []);
-
   const send = async () => {
     const text = input.trim();
     if (!text || loading) return;
+    if (text.length > 1200) return;
+
     setInput("");
     setLoading(true);
-
-    const next: Msg[] = [...msgs, { role: "user", content: text }];
-    setMsgs(next);
-
-    // Auto-scroll
-    setTimeout(() => {
-      listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
-    }, 50);
+    setMsgs((current) => [...current, { role: "user", content: text }]);
 
     try {
-      const res = await fetch("/.netlify/functions/chat", {
+      const response = await fetch("/.netlify/functions/chat", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          message: text,
-          model: SITE.poeDefaultModel,
-          system,
-        }),
+        body: JSON.stringify({ message: text }),
       });
+      const data = await response.json().catch(() => ({}));
 
-      if (!res.ok) {
-        const fallback =
-          "الدردشة الذكية غير مفعلة حاليا (أو ما في مفتاح على Netlify). تقدر تتصفح الأقسام من الأعلى: من أنا، الأعمال، وكيف أساعدك.";
-        setMsgs((m) => [...m, { role: "assistant", content: fallback }]);
+      if (!response.ok) {
+        setMsgs((current) => [
+          ...current,
+          { role: "assistant", content: data?.error || "المساعد غير متاح حالياً. يمكنك استكشاف أقسام الموقع بدلاً من ذلك." },
+        ]);
         return;
       }
 
-      const data = await res.json();
-      const content = String(data?.message || "").trim() || "—";
-      setMsgs((m) => [...m, { role: "assistant", content }]);
+      const reply = String(data?.message || "").trim();
+      setMsgs((current) => [
+        ...current,
+        { role: "assistant", content: reply || "لم يصل رد قابل للعرض. جرّب صياغة السؤال بطريقة أخرى." },
+      ]);
     } catch {
-      setMsgs((m) => [
-        ...m,
-        {
-          role: "assistant",
-          content:
-            "تعذر الاتصال بالدردشة الآن. افتح قسم (الأعمال) أو (كيف أساعدك) وشوف التفاصيل.",
-        },
+      setMsgs((current) => [
+        ...current,
+        { role: "assistant", content: "تعذر الاتصال بالمساعد الآن. تحقق من اتصالك أو جرّب لاحقاً." },
       ]);
     } finally {
       setLoading(false);
-      setTimeout(() => {
+      requestAnimationFrame(() => {
         listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
-      }, 50);
+      });
     }
   };
 
   return (
     <>
-      {/* Toggle button */}
-      <div className="fixed bottom-5 right-5 z-[90]">
-        {!open && (
-          <motion.button
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            onClick={() => setOpen(true)}
-            className="glass-card rounded-2xl px-4 py-3 flex items-center gap-2 text-white/80 hover:text-cyan-300"
-          >
-            <MessageCircle size={18} />
-            دردشة
-          </motion.button>
-        )}
-      </div>
+      {!open && (
+        <motion.button
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          type="button"
+          onClick={() => setOpen(true)}
+          className="fixed bottom-5 right-5 z-[90] inline-flex items-center gap-2 rounded-2xl border border-cyan-200/20 bg-[#101b2b]/95 px-4 py-3 text-sm text-white shadow-2xl shadow-cyan-950/30 backdrop-blur-xl transition hover:border-cyan-200/40 hover:text-cyan-100"
+          aria-label="فتح مساعد ATR"
+        >
+          <MessageCircle size={18} className="text-cyan-200" />
+          اسأل ATR
+        </motion.button>
+      )}
 
       <AnimatePresence>
         {open && (
-          <motion.div
+          <motion.aside
             initial={{ opacity: 0, y: 18, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 18, scale: 0.98 }}
             transition={{ duration: 0.18 }}
-            className="fixed bottom-5 right-5 z-[95] w-[92vw] max-w-sm glass rounded-2xl overflow-hidden border border-white/10"
+            className="fixed bottom-4 right-4 z-[95] flex max-h-[min(620px,calc(100dvh-2rem))] w-[min(92vw,390px)] flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#0b1020]/95 shadow-2xl shadow-black/50 backdrop-blur-2xl"
+            aria-label="مساعد ATR"
           >
-            <div className="px-4 py-3 flex items-center justify-between gap-3 border-b border-white/10">
-              <div className="flex items-center gap-2">
-                <Sparkles size={16} className="text-cyan-300/80" />
+            <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-4">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-300/10 text-cyan-200"><Sparkles size={17} /></span>
                 <div>
-                  <div className="text-sm font-semibold text-white">اسألني عن ATR</div>
-                  <div className="text-xs text-white/50">
-                    نموذج Poe: {SITE.poeDefaultModel}
-                  </div>
+                  <div className="text-sm font-semibold text-white">مساعد ATR</div>
+                  <div className="mt-1 text-[11px] text-white/40">استفسارات عن المشاريع والبنية التقنية</div>
                 </div>
               </div>
-              <button
-                onClick={() => setOpen(false)}
-                className="p-2 rounded-full glass-card text-white/70 hover:text-cyan-300"
-                aria-label="Close chat"
-              >
-                <X size={16} />
+              <button type="button" onClick={() => setOpen(false)} className="rounded-full p-2 text-white/45 hover:bg-white/5 hover:text-white" aria-label="إغلاق الدردشة">
+                <X size={17} />
               </button>
             </div>
 
-            <div className="px-4 py-3 border-b border-white/10 flex flex-wrap gap-2">
-              {quickChips.map((c) => (
+            <div className="flex flex-wrap gap-2 border-b border-white/10 px-4 py-3">
+              {quickChips.map((chip) => (
                 <button
-                  key={c.id}
-                  onClick={() => {
-                    setOpen(false);
-                    scrollTo(c.id);
-                  }}
-                  className="text-xs px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-white/70 hover:text-cyan-200"
+                  key={chip.id}
+                  type="button"
+                  onClick={() => { setOpen(false); scrollTo(chip.id); }}
+                  className="rounded-full border border-white/10 px-3 py-1.5 text-[11px] text-white/50 transition hover:border-cyan-200/25 hover:text-cyan-100"
                 >
-                  {c.label}
+                  {chip.label}
                 </button>
               ))}
             </div>
 
-            <div
-              ref={listRef}
-              className="h-64 overflow-auto px-4 py-3 space-y-3"
-            >
-              {msgs.map((m, idx) => (
+            <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
+              {msgs.map((message, index) => (
                 <div
-                  key={idx}
-                  className={`max-w-[92%] rounded-2xl px-3 py-2 text-sm leading-relaxed border ${
-                    m.role === "user"
-                      ? "ml-auto bg-cyan-500/10 border-cyan-300/20 text-white/85"
-                      : "mr-auto bg-white/5 border-white/10 text-white/75"
-                  }`}
+                  key={index}
+                  className={message.role === "user"
+                    ? "ml-auto max-w-[90%] rounded-2xl rounded-br-md border border-cyan-200/15 bg-cyan-300/[0.09] px-3 py-2.5 text-sm leading-6 text-white/85"
+                    : "mr-auto max-w-[90%] rounded-2xl rounded-bl-md border border-white/10 bg-white/[0.045] px-3 py-2.5 text-sm leading-6 text-white/70"}
                 >
-                  {m.content}
+                  {message.content}
                 </div>
               ))}
-              {loading && (
-                <div className="mr-auto max-w-[70%] rounded-2xl px-3 py-2 text-sm bg-white/5 border border-white/10 text-white/60">
-                  يكتب...
-                </div>
-              )}
+              {loading && <div className="mr-auto rounded-2xl bg-white/[0.045] px-3 py-2 text-xs text-white/45">يجهّز الرد...</div>}
             </div>
 
-            <div className="px-4 py-3 border-t border-white/10 flex items-center gap-2">
-              <input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") send();
-                }}
-                placeholder="اكتب سؤالك..."
-                className="flex-1 bg-slate-950/30 border border-white/10 rounded-xl px-3 py-2 text-sm text-white/85 placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-cyan-400/30"
-              />
-              <button
-                onClick={send}
-                disabled={loading}
-                className="px-3 py-2 rounded-xl glass-card text-white/80 hover:text-cyan-300 disabled:opacity-50"
-                aria-label="Send"
-              >
-                <Send size={16} />
-              </button>
+            <div className="border-t border-white/10 p-3">
+              <div className="flex items-center gap-2">
+                <input
+                  value={input}
+                  onChange={(event) => setInput(event.target.value)}
+                  onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(); } }}
+                  maxLength={1200}
+                  placeholder="اكتب سؤالك..."
+                  className="min-w-0 flex-1 rounded-xl border border-white/10 bg-slate-950/65 px-3 py-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-cyan-200/35"
+                />
+                <button type="button" onClick={() => void send()} disabled={loading || !input.trim()} className="rounded-xl bg-cyan-300 p-3 text-slate-950 transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-40" aria-label="إرسال السؤال">
+                  <Send size={16} />
+                </button>
+              </div>
+              <p className="mt-2 px-1 text-[10px] leading-5 text-white/30">لا ترسل كلمات مرور أو مفاتيح API أو معلومات شخصية حساسة.</p>
             </div>
-          </motion.div>
+          </motion.aside>
         )}
       </AnimatePresence>
     </>
   );
 }
-
